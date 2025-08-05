@@ -1,0 +1,776 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Cuestionario Uso Pedagógico de Herramientas Tecnológicas</title>
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Google Fonts (Inter) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <!-- jsPDF and html2canvas for PDF export -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f0f2f5;
+        }
+        .uv-header-bg { background-color: #003366; }
+        .uv-primary-bg { background-color: #00509E; }
+        .uv-primary-text { color: #00509E; }
+        .uv-hover-bg:hover { background-color: #003B73; }
+        .form-section {
+            background-color: white;
+            padding: 2rem;
+            border-radius: 0.75rem;
+            box-shadow: 0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1);
+            margin-bottom: 2rem;
+            border: 1px solid #e5e7eb;
+        }
+        .form-label {
+            display: block;
+            margin-bottom: 0.5rem;
+            font-weight: 600;
+            color: #374151;
+        }
+        .form-input, .form-select, .form-textarea {
+            width: 100%;
+            padding: 0.75rem;
+            border: 1px solid #D1D5DB;
+            border-radius: 0.5rem;
+            transition: border-color 0.2s, box-shadow 0.2s;
+        }
+        .form-input:disabled {
+            background-color: #f3f4f6;
+            cursor: not-allowed;
+        }
+        .form-input:focus, .form-select:focus, .form-textarea:focus {
+            outline: none;
+            border-color: #00509E;
+            box-shadow: 0 0 0 3px rgba(0, 80, 158, 0.2);
+        }
+        .form-check-label {
+            margin-left: 0.5rem;
+            font-weight: 500;
+        }
+        .dynamic-table th { background-color: #f9fafb; }
+        #notification {
+            position: fixed;
+            bottom: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            padding: 12px 24px;
+            border-radius: 8px;
+            color: white;
+            font-weight: 600;
+            z-index: 1000;
+            opacity: 0;
+            visibility: hidden;
+            transition: opacity 0.5s, visibility 0.5s;
+        }
+        #notification.show {
+            opacity: 1;
+            visibility: visible;
+        }
+        /* Styles for PDF export content */
+        #pdf-content {
+            font-family: Arial, sans-serif;
+            color: #333;
+            padding: 20px;
+            width: 210mm; /* A4 width */
+        }
+        #pdf-content h1, #pdf-content h2, #pdf-content h3 {
+            color: #003366;
+            border-bottom: 2px solid #00509E;
+            padding-bottom: 5px;
+            margin-top: 20px;
+        }
+        #pdf-content .pdf-item { margin-bottom: 10px; }
+        #pdf-content .pdf-label { font-weight: bold; }
+        #pdf-content table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 10px;
+        }
+        #pdf-content th, #pdf-content td {
+            border: 1px solid #ccc;
+            padding: 8px;
+            text-align: left;
+        }
+        #pdf-content th { background-color: #f2f2f2; }
+    </style>
+</head>
+<body class="text-gray-800">
+
+    <!-- Header -->
+    <header class="uv-header-bg text-white p-4 shadow-lg">
+        <div class="container mx-auto flex justify-between items-center">
+            <div class="flex items-center gap-4">
+                <img src="logo-uv-blanco.png" alt="Logo Universidad de Valparaíso" class="h-16">
+            </div>
+            <h1 class="text-xl md:text-2xl font-bold text-center">Cuestionario de Uso Tecnológico en Auditoría</h1>
+            <div class="w-16"></div> <!-- Espaciador -->
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="container mx-auto p-4 md:p-8">
+        
+        <!-- Presentation & Instructions -->
+        <div class="form-section">
+            <h2 class="text-2xl font-bold uv-primary-text mb-4">Presentación</h2>
+            <div class="space-y-3 text-gray-700">
+                <p><b>Estimado/a académico/a:</b></p>
+                <p>Le invitamos a responder el siguiente cuestionario que forma parte del <b>Proyecto de Modernización Digital del Currículo de Auditoría</b>.</p>
+                <p>La información recopilada permitirá orientar estrategias de capacitación, fortalecer la integración de herramientas digitales en la docencia y contribuir directamente a la mejora y actualización del plan de estudios. Sus respuestas serán utilizadas exclusivamente con fines académicos y de gestión interna de la carrera de Auditoría.</p>
+                <p>Agradecemos sinceramente su colaboración en este proceso.</p>
+            </div>
+            <div class="bg-blue-50 border-l-4 border-blue-400 p-4 rounded-lg text-sm space-y-2 mt-6">
+                <h3 class="font-bold text-blue-800">Instrucciones Importantes</h3>
+                <ul class="list-disc list-inside space-y-1">
+                    <li><b>Tiempo estimado:</b> 10-15 minutos.</li>
+                    <li><b>Confidencialidad:</b> Sus respuestas serán anonimizadas.</li>
+                    <li><b>Autoguardado:</b> El formulario guarda su progreso automáticamente.</li>
+                    <li><b>Envío final:</b> Para registrar sus respuestas, presione el botón <b>"Guardar, Enviar y Exportar PDF"</b> al final. Al hacerlo, se generará un PDF de respaldo.</li>
+                </ul>
+            </div>
+        </div>
+
+        <form id="tech-questionnaire-form">
+            <!-- Sección 1: Datos generales -->
+            <div class="form-section" id="seccion1">
+                <h3 class="text-xl font-bold uv-primary-text mb-6 border-b pb-2">Sección 1: Datos Generales</h3>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+                    <div>
+                        <label class="form-label">1.1 Género</label>
+                        <div class="flex items-center space-x-6">
+                            <label><input type="radio" name="genero" value="Femenino" class="form-radio"> <span class="form-check-label">Femenino</span></label>
+                            <label><input type="radio" name="genero" value="Masculino" class="form-radio"> <span class="form-check-label">Masculino</span></label>
+                            <label><input type="radio" name="genero" value="Prefiero no responder" class="form-radio"> <span class="form-check-label">Prefiero no responder</span></label>
+                        </div>
+                    </div>
+                    <div>
+                        <label for="anos_docencia" class="form-label">1.2 Años de docencia universitaria</label>
+                        <input type="number" id="anos_docencia" name="anos_docencia" class="form-input" placeholder="Ej: 10">
+                    </div>
+                    <div>
+                        <label for="correo_institucional" class="form-label">1.3 Correo institucional</label>
+                        <input type="email" id="correo_institucional" name="correo_institucional" class="form-input" placeholder="nombre.apellido@uv.cl">
+                    </div>
+                    <div>
+                        <label class="form-label">1.4 ¿Ha participado antes en capacitaciones tecnológicas institucionales?</label>
+                        <div class="flex items-center space-x-6">
+                            <label><input type="radio" name="capacitacion_previa" value="Sí" class="form-radio"> <span class="form-check-label">Sí</span></label>
+                            <label><input type="radio" name="capacitacion_previa" value="No" class="form-radio"> <span class="form-check-label">No</span></label>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Sección 2: Asignaturas -->
+            <div class="form-section" id="seccion2">
+                <div class="flex justify-between items-center mb-4 flex-wrap gap-4">
+                    <h3 class="text-xl font-bold uv-primary-text">Sección 2: Información de Asignaturas que Imparte</h3>
+                    <button type="button" id="add-asignatura-row" class="px-4 py-2 uv-primary-bg text-white font-medium rounded-md uv-hover-bg">Añadir Asignatura</button>
+                </div>
+                <div class="overflow-x-auto">
+                    <table class="min-w-full dynamic-table">
+                        <thead>
+                            <tr>
+                                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Asignatura</th>
+                                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Línea del Conocimiento</th>
+                                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Semestre</th>
+                                <th class="w-20"></th>
+                            </tr>
+                        </thead>
+                        <tbody id="asignaturas-table-body"></tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Sección 3: Diagnóstico -->
+            <div class="form-section" id="seccion3">
+                <h3 class="text-xl font-bold uv-primary-text mb-6 border-b pb-2">Sección 3: Diagnóstico de Conocimiento</h3>
+                 <div>
+                    <label class="form-label">3.1 ¿Cuál es su nivel de conocimiento respecto al uso de herramientas tecnológicas vinculadas a su disciplina?</label>
+                    <div class="space-y-2">
+                        <label class="block"><input type="radio" name="nivel_conocimiento" value="Alto" class="form-radio"> <span class="form-check-label"><b>Alto:</b> aplica herramientas de forma autónoma y estratégica</span></label>
+                        <label class="block"><input type="radio" name="nivel_conocimiento" value="Medio" class="form-radio"> <span class="form-check-label"><b>Medio:</b> manejo funcional, podría beneficiarse de perfeccionamiento</span></label>
+                        <label class="block"><input type="radio" name="nivel_conocimiento" value="Básico" class="form-radio"> <span class="form-check-label"><b>Básico:</b> requiere formación estructurada</span></label>
+                        <label class="block"><input type="radio" name="nivel_conocimiento" value="Inicial o nulo" class="form-radio"> <span class="form-check-label"><b>Inicial o nulo:</b> necesita acompañamiento institucional</span></label>
+                    </div>
+                </div>
+                <div class="mt-8">
+                    <label class="form-label">3.2 Para cada asignatura listada, complete la siguiente tabla:</label>
+                    <div class="overflow-x-auto">
+                        <table class="min-w-full dynamic-table">
+                            <thead>
+                                <tr>
+                                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Asignatura</th>
+                                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Herramienta Principal Utilizada</th>
+                                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Nivel de Dominio (1=Básico, 5=Experto)</th>
+                                </tr>
+                            </thead>
+                            <tbody id="diagnostico-table-body"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Sección 4: Aplicación -->
+            <div class="form-section" id="seccion4">
+                <h3 class="text-xl font-bold uv-primary-text mb-6 border-b pb-2">Sección 4: Aplicación de la Tecnología</h3>
+                <div class="mb-8 grid grid-cols-1 md:grid-cols-2 gap-8">
+                    <div>
+                        <label for="problema_descripcion" class="form-label">4.1 Describa un problema o tarea clave que el estudiante debe resolver en su asignatura:</label>
+                        <textarea id="problema_descripcion" name="problema_descripcion" rows="4" class="form-textarea" placeholder="Describa aquí..."></textarea>
+                    </div>
+                    <div>
+                        <label for="recurso_tecnologico" class="form-label">¿Qué recurso tecnológico le ayuda a ello?</label>
+                        <input type="text" id="recurso_tecnologico" name="recurso_tecnologico" class="form-input" placeholder="Ej: Power BI, Excel, etc.">
+                    </div>
+                </div>
+                <div>
+                    <label class="form-label">4.2 ¿Qué tipo de evidencia de aprendizaje pretende potenciar con la tecnología indicada?</label>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        <label><input type="checkbox" name="evidencia_aprendizaje" value="Retroalimentacion automatica" class="form-checkbox"> <span class="form-check-label">Retroalimentación automática</span></label>
+                        <label><input type="checkbox" name="evidencia_aprendizaje" value="Visualizacion de datos" class="form-checkbox"> <span class="form-check-label">Visualización de datos</span></label>
+                        <label><input type="checkbox" name="evidencia_aprendizaje" value="Simulacion / escenarios" class="form-checkbox"> <span class="form-check-label">Simulación / escenarios</span></label>
+                        <div>
+                            <label><input type="checkbox" name="evidencia_aprendizaje" value="Otra" class="form-checkbox other-checkbox"> <span class="form-check-label">Otra:</span></label>
+                            <input type="text" name="evidencia_aprendizaje_otra" class="form-input mt-1" placeholder="Especifique">
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Sección 5: Herramientas y Capacitación -->
+            <div class="form-section" id="seccion5">
+                <h3 class="text-xl font-bold uv-primary-text mb-6 border-b pb-2">Sección 5: Herramientas Tecnológicas y Capacitación</h3>
+                <div class="mb-8">
+                    <h4 class="form-label font-bold mb-4">5.1 Herramientas estándar que utiliza actualmente (marque todas):</h4>
+                    <div id="herramientas-container" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-x-8 gap-y-6"></div>
+                </div>
+                
+                <div class="mb-8">
+                    <h4 class="form-label font-bold mb-4">5.2 Competencias o habilidades tecnológicas en las que requiere mayor capacitación (marque hasta 3):</h4>
+                    <div id="competencias-capacitacion-container" class="grid grid-cols-1 md:grid-cols-2 gap-x-8 gap-y-4"></div>
+                </div>
+
+                <div>
+                    <h4 class="form-label font-bold mb-4">5.3 Modalidad preferida de capacitación (1 = Nada útil / 5 = Muy útil):</h4>
+                    <div id="modalidad-capacitacion-container" class="overflow-x-auto"></div>
+                </div>
+            </div>
+
+            <!-- Sección 6: Transversalización -->
+            <div class="form-section" id="seccion6">
+                <h3 class="text-xl font-bold uv-primary-text mb-6 border-b pb-2">Sección 6: Transversalización y Colaboración</h3>
+                <div class="mb-8">
+                    <label class="form-label">6.1 ¿Cómo cree que se deberían integrar las competencias tecnológicas en el plan de estudios? (Máximo 2 opciones)</label>
+                    <div class="space-y-2">
+                        <label><input type="checkbox" name="integracion_curricular" value="Asignaturas obligatorias" class="form-checkbox"> <span class="form-check-label">Como asignaturas obligatorias</span></label>
+                        <label><input type="checkbox" name="integracion_curricular" value="Asignaturas electivas" class="form-checkbox"> <span class="form-check-label">Como asignaturas electivas</span></label>
+                        <label><input type="checkbox" name="integracion_curricular" value="Integradas transversalmente" class="form-checkbox"> <span class="form-check-label">Integradas transversalmente en diversas asignaturas</span></label>
+                        <div>
+                            <label><input type="checkbox" name="integracion_curricular" value="Otra" class="form-checkbox other-checkbox"> <span class="form-check-label">Otra:</span></label>
+                            <input type="text" name="integracion_curricular_otra" class="form-input mt-1" placeholder="Especifique">
+                        </div>
+                    </div>
+                </div>
+                <div>
+                     <label class="form-label">6.2 Disponibilidad para diseñar actividades conjuntas o tutorías tecnológicas con otros docentes</label>
+                    <div class="flex flex-wrap items-center gap-x-6 gap-y-2">
+                        <label><input type="radio" name="disponibilidad_colaboracion" value="Alta" class="form-radio"> <span class="form-check-label">Alta</span></label>
+                        <label><input type="radio" name="disponibilidad_colaboracion" value="Media" class="form-radio"> <span class="form-check-label">Media</span></label>
+                        <label><input type="radio" name="disponibilidad_colaboracion" value="Baja" class="form-radio"> <span class="form-check-label">Baja</span></label>
+                        <label><input type="radio" name="disponibilidad_colaboracion" value="No estoy interesado/a" class="form-radio"> <span class="form-check-label">No estoy interesado/a</span></label>
+                    </div>
+                </div>
+            </div>
+
+             <!-- Sección 7: Perfil de Egreso -->
+            <div class="form-section" id="seccion7">
+                <h3 class="text-xl font-bold uv-primary-text mb-6 border-b pb-2">Sección 7: Competencias Tecnológicas del Perfil de Egreso</h3>
+                <label class="form-label">Priorice hasta tres competencias que considera más relevantes (1 = más relevante).</label>
+                <div id="perfil-egreso-container" class="overflow-x-auto"></div>
+            </div>
+            
+            <!-- Sección 8: Comentarios -->
+            <div class="form-section" id="seccion8">
+                 <h3 class="text-xl font-bold uv-primary-text mb-6 border-b pb-2">Sección 8: Comentarios Adicionales</h3>
+                 <textarea id="comentarios_adicionales" name="comentarios_adicionales" rows="5" class="form-textarea" placeholder="Escriba aquí sus comentarios o sugerencias..."></textarea>
+            </div>
+
+        </form>
+        
+        <!-- Actions -->
+        <div class="form-section flex flex-col md:flex-row justify-between items-center gap-4">
+            <button type="button" id="clear-form" class="px-6 py-3 bg-gray-200 text-gray-700 font-semibold rounded-lg hover:bg-gray-300">Limpiar Formulario</button>
+            <button type="button" id="submit-form" class="px-6 py-3 uv-primary-bg text-white font-semibold rounded-lg shadow-md uv-hover-bg disabled:bg-gray-400">
+                <span id="submit-button-text">Guardar, Enviar y Exportar PDF</span>
+                <span id="submit-spinner" class="hidden">
+                    <svg class="animate-spin -ml-1 mr-3 h-5 w-5 text-white inline-block" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+                        <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+                        <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+                    </svg>
+                    Procesando...
+                </span>
+            </button>
+        </div>
+
+        <!-- Footer -->
+        <footer class="text-center mt-8 text-sm text-gray-500">
+            <p>Universidad de Valparaíso – Escuela de Auditoría, Proyecto Modernización Digital Curricular 2025</p>
+        </footer>
+    </main>
+
+    <!-- Notificación Toast -->
+    <div id="notification"></div>
+    
+    <!-- Hidden element for PDF generation -->
+    <div id="pdf-content" class="hidden"></div>
+
+
+    <script>
+    document.addEventListener('DOMContentLoaded', function () {
+        // ========================================================================
+        // CONFIGURACIÓN Y DATOS
+        // ========================================================================
+        const { jsPDF } = window.jspdf;
+        const SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbxpOhjRkx2RK3RHKt8v9Aw-tF-QW-Qr2uHofe7w-2DdgmAQXE0xS-H3fTGTIRy3r2tW/exec'; // <-- PEGA AQUÍ LA URL DE TU GOOGLE APPS SCRIPT
+        const form = document.getElementById('tech-questionnaire-form');
+        const notification = document.getElementById('notification');
+        
+        const lineasConocimiento = ['Administración', 'Auditoría', 'Ciencias Aplicadas y Tecnología', 'Contabilidad', 'Finanzas', 'Investigación', 'Línea de Formación y desarrollo profesional', 'Tributaria'].sort();
+        const herramientas = {
+            'Análisis cualitativo': ['Atlas ti'], 'Modelado de procesos': ['Bizagi'],
+            'IA y asistentes inteligentes': ['ChatGPT', 'Microsoft Copilot', 'Gemini', 'Otros'],
+            'ERP / Contables': ['Softland', 'SAP Business One', 'Defontana', 'Manager'],
+            'Ofimática': ['Excel', 'Word', 'Access', 'Visio'],
+            'Gestión de proyectos y colaboración': ['Trello', 'Microsoft Planner', 'Microsoft Project'],
+            'Matemáticas y estadística': ['Microsoft Math Solver', 'SPSS', 'R Studio'],
+            'Programación / Scripts': ['Python', 'VBA macros'],
+            'BI & Visualización de datos': ['Power BI', 'Tableau', 'SQL básicas'],
+            'Automatización de procesos': ['RPA (Power Automate)'],
+            'Otro tipo de recurso tecnológico': ['Otro (especificar)'], 'Ninguno': ['Ninguno']
+        };
+        const modalidadesCapacitacion = ['Taller práctico presencial', 'Webinar sincrónico', 'Micro-videos on-demand', 'Tutoría entre pares'];
+        const competenciasCapacitacion = [
+            'Análisis de datos y estadística aplicada', 'Visualización y comunicación de información financiera',
+            'Automatización de procesos y macros (incl. RPA)', 'Modelado y optimización de procesos de negocio',
+            'Programación básica para auditoría (VBA / Python)', 'Aplicaciones de IA y asistentes inteligentes en la docencia',
+            'Uso de ERP/contabilidad digital y reportes tributarios', 'Gestión de proyectos y colaboración digital',
+            'Seguridad de la información y ciber-riesgos', 'Otra competencia (especifique)', 'Ninguna'
+        ];
+        const competenciasEgreso = [
+            'Análisis de datos para auditoría', 'Automatización de procesos (RPA)', 'Ciberseguridad aplicada',
+            'Visualización de información financiera', 'Blockchain y contratos inteligentes', 'Programación básica (VBA / Python)', 'Otra'
+        ];
+
+        // ========================================================================
+        // RENDERIZADO DINÁMICO DE SECCIONES DEL FORMULARIO
+        // ========================================================================
+        function renderHerramientas() {
+            const container = document.getElementById('herramientas-container');
+            container.innerHTML = Object.entries(herramientas).map(([categoria, items]) => `
+                <div class="p-4 border rounded-lg bg-gray-50">
+                    <h5 class="font-semibold text-gray-700 mb-3">${categoria}</h5>
+                    <div class="space-y-2">
+                    ${items.map(herramienta => `
+                        <div><label class="inline-flex items-center">
+                            <input type="checkbox" name="herramientas_usadas" value="${herramienta}" class="form-checkbox">
+                            <span class="form-check-label">${herramienta}</span>
+                        </label></div>
+                    `).join('')}
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function renderModalidadesCapacitacion() {
+            const container = document.getElementById('modalidad-capacitacion-container');
+            let table = `<table class="min-w-full divide-y divide-gray-200">
+                <thead class="bg-gray-50"><tr><th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Modalidad</th>${[1,2,3,4,5].map(n => `<th class="px-6 py-3 text-center text-xs font-medium text-gray-500 uppercase tracking-wider">${n}</th>`).join('')}</tr></thead>
+                <tbody class="bg-white divide-y divide-gray-200">
+                ${modalidadesCapacitacion.map(modalidad => {
+                    const name = `modalidad-${modalidad.replace(/[\s\/]+/g, '-')}`;
+                    return `<tr><td class="px-6 py-4 whitespace-nowrap font-medium">${modalidad}</td>
+                    ${[1,2,3,4,5].map(n => `<td class="px-6 py-4 text-center"><input type="radio" name="${name}" value="${n}" class="form-radio"></td>`).join('')}
+                    </tr>`;
+                }).join('')}
+                </tbody></table>`;
+            container.innerHTML = table;
+        }
+
+        function createCheckboxLimiter(containerId, inputName, limit) {
+             const container = document.getElementById(containerId);
+             const checkboxes = container.querySelectorAll(`input[name="${inputName}"]`);
+             checkboxes.forEach(checkbox => {
+                checkbox.addEventListener('change', () => {
+                    const checkedCount = Array.from(checkboxes).filter(i => i.checked).length;
+                    if (checkedCount > limit) {
+                        showNotification(`Puede seleccionar un máximo de ${limit} opciones.`, 'error');
+                        checkbox.checked = false;
+                    }
+                });
+            });
+        }
+
+        function renderCompetenciasCapacitacion() {
+            const container = document.getElementById('competencias-capacitacion-container');
+            container.innerHTML = competenciasCapacitacion.map(c => `<div><label class="inline-flex items-center"><input type="checkbox" name="competencias_requeridas" value="${c}" class="form-checkbox"><span class="form-check-label">${c}</span></label></div>`).join('');
+            createCheckboxLimiter('competencias-capacitacion-container', 'competencias_requeridas', 3);
+        }
+        
+        function renderPerfilEgreso() {
+            const container = document.getElementById('perfil-egreso-container');
+            let table = `<table class="min-w-full divide-y divide-gray-200">
+                <thead class="bg-gray-50"><tr><th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Competencia</th><th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Prioridad (1-3)</th></tr></thead>
+                <tbody class="bg-white divide-y divide-gray-200">
+                ${competenciasEgreso.map(c => `
+                    <tr>
+                        <td class="px-6 py-4 whitespace-nowrap font-medium">${c === 'Otra' ? c + ':' : c}</td>
+                        <td class="px-6 py-4">
+                            ${c === 'Otra'
+                                ? `<input type="text" name="perfil_egreso_otra" class="form-input" placeholder="Especifique competencia">`
+                                : `<input type="number" name="perfil_egreso_prioridad" data-competencia="${c}" class="form-input w-24" min="1" max="3">`
+                            }
+                        </td>
+                    </tr>`).join('')}
+                </tbody></table>`;
+            container.innerHTML = table;
+        }
+
+        // ========================================================================
+        // FUNCIONALIDAD DE TABLAS DINÁMICAS
+        // ========================================================================
+        const addAsignaturaRow = (data = { asignatura: '', linea: '', semestre: '', herramienta: '', dominio: null }) => {
+            const tbodyAsignaturas = document.getElementById('asignaturas-table-body');
+            const tbodyDiagnostico = document.getElementById('diagnostico-table-body');
+            const rowId = `row-${Date.now()}${Math.random()}`;
+
+            const asignaturaRow = document.createElement('tr');
+            asignaturaRow.className = 'hover:bg-gray-50';
+            asignaturaRow.id = `asignatura-${rowId}`;
+            asignaturaRow.innerHTML = `
+                <td class="px-6 py-4"><input type="text" name="asignatura_nombre" class="form-input" placeholder="Nombre de la asignatura" value="${data.asignatura}"></td>
+                <td class="px-6 py-4">
+                    <select name="asignatura_linea" class="form-select">
+                        <option value="">Seleccionar...</option>
+                        ${lineasConocimiento.map(l => `<option value="${l}" ${data.linea === l ? 'selected' : ''}>${l}</option>`).join('')}
+                    </select>
+                </td>
+                <td class="px-6 py-4"><input type="text" name="asignatura_semestre" class="form-input" placeholder="Ej: 1" value="${data.semestre}"></td>
+                <td class="px-6 py-4 text-right">
+                    <button type="button" class="text-red-600 hover:text-red-900 p-2 rounded-full hover:bg-red-100 remove-row-btn">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M9 2a1 1 0 00-.894.553L7.382 4H4a1 1 0 000 2v10a2 2 0 002 2h8a2 2 0 002-2V6a1 1 0 100-2h-3.382l-.724-1.447A1 1 0 0011 2H9zM7 8a1 1 0 012 0v6a1 1 0 11-2 0V8zm4 0a1 1 0 012 0v6a1 1 0 11-2 0V8z" clip-rule="evenodd" /></svg>
+                    </button>
+                </td>
+            `;
+            tbodyAsignaturas.appendChild(asignaturaRow);
+
+            const diagnosticoRow = document.createElement('tr');
+            diagnosticoRow.id = `diagnostico-${rowId}`;
+            diagnosticoRow.innerHTML = `
+                <td class="px-6 py-4"><input type="text" name="diagnostico_asignatura_nombre" class="form-input" value="${data.asignatura || ''}"></td>
+                <td class="px-6 py-4"><input type="text" name="diagnostico_herramienta" class="form-input" placeholder="Ej: Excel, Power BI" value="${data.herramienta || ''}"></td>
+                <td class="px-6 py-4">
+                    <div class="flex items-center justify-around">
+                    ${[1,2,3,4,5].map(n => `<label class="flex flex-col items-center"><input type="radio" name="diagnostico_dominio_${rowId}" value="${n}" class="form-radio" ${data.dominio == n ? 'checked' : ''}> <span class="text-xs">${n}</span></label>`).join('')}
+                    </div>
+                </td>
+            `;
+            tbodyDiagnostico.appendChild(diagnosticoRow);
+            
+            // Link asignatura name (two-way binding)
+            const asignaturaInputSec2 = asignaturaRow.querySelector('input[name="asignatura_nombre"]');
+            const asignaturaInputSec3 = diagnosticoRow.querySelector('input[name="diagnostico_asignatura_nombre"]');
+
+            asignaturaInputSec2.addEventListener('input', (e) => {
+                asignaturaInputSec3.value = e.target.value || '';
+            });
+
+            asignaturaInputSec3.addEventListener('input', (e) => {
+                asignaturaInputSec2.value = e.target.value || '';
+            });
+
+            // Remove button logic
+            asignaturaRow.querySelector('.remove-row-btn').addEventListener('click', () => {
+                asignaturaRow.remove();
+                diagnosticoRow.remove();
+                autosave();
+            });
+        };
+        
+        document.getElementById('add-asignatura-row').addEventListener('click', () => addAsignaturaRow());
+
+        // ========================================================================
+        // LÓGICA DE GUARDADO Y CARGA DE DATOS
+        // ========================================================================
+        function getFormData() {
+            const formData = new FormData(form);
+            const data = {};
+
+            // Collect all simple fields
+            ['genero', 'anos_docencia', 'correo_institucional', 'capacitacion_previa', 'nivel_conocimiento', 'problema_descripcion', 'recurso_tecnologico', 'disponibilidad_colaboracion', 'comentarios_adicionales'].forEach(key => {
+                data[key] = formData.get(key);
+            });
+            
+            // Checkboxes and other special inputs
+            data.evidencia_aprendizaje = formData.getAll('evidencia_aprendizaje');
+            data.evidencia_aprendizaje_otra = formData.get('evidencia_aprendizaje_otra');
+            data.integracion_curricular = formData.getAll('integracion_curricular');
+            data.integracion_curricular_otra = formData.get('integracion_curricular_otra');
+
+            // Asignaturas and Diagnóstico (linked tables)
+            data.asignaturas = [];
+            const asignaturaRows = document.querySelectorAll('#asignaturas-table-body tr');
+            asignaturaRows.forEach((row, index) => {
+                const diagRow = document.getElementById(`diagnostico-${row.id.substring(11)}`);
+                if (!diagRow) return;
+                const rowId = row.id.replace('asignatura-', '');
+                data.asignaturas.push({
+                    nombre: row.querySelector('input[name="asignatura_nombre"]').value,
+                    linea: row.querySelector('select[name="asignatura_linea"]').value,
+                    semestre: row.querySelector('input[name="asignatura_semestre"]').value,
+                    herramienta: diagRow.querySelector('input[name="diagnostico_herramienta"]').value,
+                    dominio: form.querySelector(`input[name="diagnostico_dominio_${rowId}"]:checked`)?.value || null
+                });
+            });
+
+            data.herramientas_usadas = formData.getAll('herramientas_usadas');
+            data.preferencia_capacitacion = {};
+            modalidadesCapacitacion.forEach(m => {
+                 const name = `modalidad-${m.replace(/[\s\/]+/g, '-')}`;
+                 data.preferencia_capacitacion[m] = formData.get(name);
+            });
+            data.competencias_requeridas = formData.getAll('competencias_requeridas');
+
+            data.perfil_egreso_prioridades = [];
+            form.querySelectorAll('input[name="perfil_egreso_prioridad"]').forEach(input => {
+                if (input.value) {
+                    data.perfil_egreso_prioridades.push({ competencia: input.dataset.competencia, prioridad: input.value });
+                }
+            });
+            data.perfil_egreso_otra = form.querySelector('input[name="perfil_egreso_otra"]').value;
+
+            return data;
+        }
+        
+        function setFormData(data) {
+            if (!data) return;
+            
+            Object.keys(data).forEach(key => {
+                const value = data[key];
+                if (value === null || value === undefined) return;
+
+                if (Array.isArray(value)) { // Checkboxes
+                    value.forEach(val => {
+                        const el = form.querySelector(`input[type="checkbox"][value="${val}"]`);
+                        if(el) el.checked = true;
+                    });
+                } else if (typeof value === 'object' && !Array.isArray(value)) { // Radio groups in objects
+                    Object.keys(value).forEach(subKey => {
+                        const subVal = value[subKey];
+                        const name = `modalidad-${subKey.replace(/[\s\/]+/g, '-')}`;
+                        const el = form.querySelector(`input[name="${name}"][value="${subVal}"]`);
+                        if (el) el.checked = true;
+                    });
+                } else { // Simple inputs and radios
+                    const el = form.querySelector(`[name="${key}"][value="${value}"]`) || form.querySelector(`[name="${key}"]`);
+                    if (el) {
+                        if (el.type === 'radio') el.checked = true;
+                        else el.value = value;
+                    }
+                }
+            });
+            
+            // Dynamic tables
+            if (data.asignaturas && data.asignaturas.length > 0) {
+                document.getElementById('asignaturas-table-body').innerHTML = '';
+                document.getElementById('diagnostico-table-body').innerHTML = '';
+                data.asignaturas.forEach(asig => addAsignaturaRow(asig));
+            } else {
+                addAsignaturaRow();
+            }
+
+            // Perfil Egreso
+            if(data.perfil_egreso_prioridades) {
+                data.perfil_egreso_prioridades.forEach(item => {
+                    const input = form.querySelector(`input[data-competencia="${item.competencia}"]`);
+                    if(input) input.value = item.prioridad;
+                });
+            }
+        }
+
+        const autosave = () => {
+            const data = getFormData();
+            localStorage.setItem('techQuestionnaireData', JSON.stringify(data));
+            showNotification('Progreso guardado automáticamente', 'info');
+        };
+
+        const loadFromLocalStorage = () => {
+            const savedData = localStorage.getItem('techQuestionnaireData');
+            if (savedData) {
+                try {
+                    setFormData(JSON.parse(savedData));
+                    showNotification('Se ha recuperado tu progreso anterior.', 'info');
+                } catch (e) {
+                    console.error("Error al cargar datos de localStorage:", e);
+                    addAsignaturaRow();
+                }
+            } else {
+                addAsignaturaRow();
+            }
+        };
+
+        const clearForm = () => {
+            if (confirm("¿Estás seguro de que quieres borrar todos los datos del formulario? Esta acción no se puede deshacer.")) {
+                form.reset();
+                document.getElementById('asignaturas-table-body').innerHTML = '';
+                document.getElementById('diagnostico-table-body').innerHTML = '';
+                addAsignaturaRow();
+                localStorage.removeItem('techQuestionnaireData');
+                showNotification('Formulario limpiado.', 'info');
+            }
+        };
+
+        const handleSubmit = async () => {
+            const submitButton = document.getElementById('submit-form');
+            const buttonText = document.getElementById('submit-button-text');
+            const spinner = document.getElementById('submit-spinner');
+
+            if (!SCRIPT_URL) {
+                alert("Error de configuración: La URL del servicio de guardado no ha sido establecida. Contacta al administrador.");
+                return;
+            }
+
+            submitButton.disabled = true;
+            buttonText.classList.add('hidden');
+            spinner.classList.remove('hidden');
+
+            const data = getFormData();
+            const flatData = { ...data };
+            // Flatten complex data for Google Sheets
+            flatData.asignaturas = JSON.stringify(data.asignaturas);
+            flatData.herramientas_usadas = data.herramientas_usadas.join(', ');
+            flatData.preferencia_capacitacion = JSON.stringify(data.preferencia_capacitacion);
+            flatData.competencias_requeridas = data.competencias_requeridas.join(', ');
+            flatData.perfil_egreso_prioridades = JSON.stringify(data.perfil_egreso_prioridades);
+            flatData.timestamp = new Date().toISOString();
+
+            try {
+                const response = await fetch(SCRIPT_URL, {
+                    method: 'POST', mode: 'cors', redirect: 'follow',
+                    headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+                    body: JSON.stringify(flatData),
+                });
+                if (!response.ok) throw new Error(`Error en la respuesta del servidor: ${response.statusText}`);
+                const result = await response.json();
+
+                if (result.result === 'success') {
+                    showNotification('Respuestas enviadas con éxito. Generando PDF...', 'success');
+                    await exportToPDF(data);
+                    localStorage.removeItem('techQuestionnaireData');
+                } else {
+                    throw new Error(result.message || 'Error desconocido del script.');
+                }
+            } catch (error) {
+                console.error("Error al guardar:", error);
+                showNotification('Error al enviar. Por favor, inténtalo de nuevo.', 'error');
+            } finally {
+                submitButton.disabled = false;
+                buttonText.classList.remove('hidden');
+                spinner.classList.add('hidden');
+            }
+        };
+
+        const exportToPDF = async (data) => {
+            const pdfContent = document.getElementById('pdf-content');
+            let html = `<h1>Respaldo Cuestionario de Uso Tecnológico</h1>`;
+            html += `<p><strong>Fecha de envío:</strong> ${new Date().toLocaleString('es-CL')}</p>`;
+            
+            const buildSection = (title, items) => {
+                let sectionHtml = `<h2>${title}</h2>`;
+                for (const [label, value] of Object.entries(items)) {
+                    if (value && value.length > 0) {
+                       sectionHtml += `<div class="pdf-item"><span class="pdf-label">${label}:</span> ${Array.isArray(value) ? value.join(', ') : value}</div>`;
+                    }
+                }
+                return sectionHtml;
+            };
+
+            html += buildSection('Sección 1: Datos Generales', {
+                'Género': data.genero, 'Años de docencia': data.anos_docencia,
+                'Correo': data.correo_institucional, 'Capacitación previa': data.capacitacion_previa
+            });
+            
+            html += buildSection('Sección 3: Diagnóstico de Conocimiento', { 'Nivel de conocimiento': data.nivel_conocimiento });
+
+            if (data.asignaturas && data.asignaturas.length > 0) {
+                html += `<h2>Asignaturas y Diagnóstico Específico</h2><table><thead><tr><th>Asignatura</th><th>Línea</th><th>Semestre</th><th>Herramienta</th><th>Dominio</th></tr></thead><tbody>`;
+                data.asignaturas.forEach(a => {
+                    html += `<tr><td>${a.nombre || ''}</td><td>${a.linea || ''}</td><td>${a.semestre || ''}</td><td>${a.herramienta || ''}</td><td>${a.dominio || ''}</td></tr>`;
+                });
+                html += `</tbody></table>`;
+            }
+            
+            html += buildSection('Sección 4: Aplicación de la Tecnología', {
+                'Problema o tarea clave': data.problema_descripcion,
+                'Recurso tecnológico de ayuda': data.recurso_tecnologico,
+                'Evidencia de aprendizaje potenciada': data.evidencia_aprendizaje.join(', ') + (data.evidencia_aprendizaje_otra ? `, Otra: ${data.evidencia_aprendizaje_otra}`: '')
+            });
+            
+            pdfContent.innerHTML = html;
+            
+            try {
+                const canvas = await html2canvas(pdfContent, { scale: 2 });
+                const imgData = canvas.toDataURL('image/png');
+                const pdf = new jsPDF('p', 'mm', 'a4');
+                const imgProps = pdf.getImageProperties(imgData);
+                const pdfWidth = pdf.internal.pageSize.getWidth();
+                const pdfHeight = (imgProps.height * pdfWidth) / imgProps.width;
+                pdf.addImage(imgData, 'PNG', 0, 0, pdfWidth, pdfHeight);
+                pdf.save(`respaldo_cuestionario_${data.correo_institucional || 'usuario'}.pdf`);
+            } catch (e) {
+                console.error("Error al generar PDF:", e);
+                showNotification('No se pudo generar el PDF.', 'error');
+            } finally {
+                pdfContent.innerHTML = '';
+            }
+        };
+        
+        // ========================================================================
+        // INICIALIZACIÓN Y EVENTOS
+        // ========================================================================
+        let notificationTimeout;
+        function showNotification(message, type = 'info') {
+            clearTimeout(notificationTimeout);
+            notification.textContent = message;
+            notification.className = 'show';
+            notification.style.backgroundColor = type === 'success' ? '#10B981' : type === 'error' ? '#EF4444' : '#3B82F6';
+            notificationTimeout = setTimeout(() => { notification.className = ''; }, 3000);
+        }
+
+        form.addEventListener('input', autosave);
+        document.getElementById('clear-form').addEventListener('click', clearForm);
+        document.getElementById('submit-form').addEventListener('click', handleSubmit);
+        
+        renderHerramientas();
+        renderModalidadesCapacitacion();
+        renderCompetenciasCapacitacion();
+        renderPerfilEgreso();
+        createCheckboxLimiter('seccion6', 'integracion_curricular', 2);
+        loadFromLocalStorage();
+    });
+    </script>
+</body>
+</html>
