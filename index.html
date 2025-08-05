@@ -85,15 +85,32 @@
             color: #333;
             padding: 20px;
             width: 210mm; /* A4 width */
+            position: absolute;
+            left: -9999px; /* Hide off-screen */
+            top: auto;
+            background: white;
         }
-        #pdf-content h1, #pdf-content h2, #pdf-content h3 {
+        #pdf-content h1, #pdf-content h2 {
             color: #003366;
             border-bottom: 2px solid #00509E;
             padding-bottom: 5px;
             margin-top: 20px;
+            margin-bottom: 15px;
         }
-        #pdf-content .pdf-item { margin-bottom: 10px; }
-        #pdf-content .pdf-label { font-weight: bold; }
+        #pdf-content .pdf-item { 
+            margin-bottom: 12px;
+            display: flex;
+            flex-direction: column;
+        }
+        #pdf-content .pdf-label { 
+            font-weight: bold; 
+            margin-bottom: 4px;
+            color: #00509E;
+        }
+        #pdf-content .pdf-value {
+            padding-left: 10px;
+            border-left: 2px solid #e5e7eb;
+        }
         #pdf-content table {
             width: 100%;
             border-collapse: collapse;
@@ -103,8 +120,12 @@
             border: 1px solid #ccc;
             padding: 8px;
             text-align: left;
+            font-size: 12px;
         }
-        #pdf-content th { background-color: #f2f2f2; }
+        #pdf-content th { 
+            background-color: #f2f2f2; 
+            font-weight: bold;
+        }
     </style>
 </head>
 <body class="text-gray-800">
@@ -208,30 +229,19 @@
                     </div>
                 </div>
                 <div>
-                    <label class="form-label">3.2 Para cada asignatura, describa un problema clave y la herramienta que utiliza para abordarlo:</label>
+                    <label class="form-label">3.2 Para cada asignatura, complete la siguiente información:</label>
                     <div class="overflow-x-auto">
                         <table class="min-w-full dynamic-table">
                             <thead class="bg-gray-50">
                                 <tr>
-                                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider w-1/4">Asignatura</th>
-                                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider w-1/2">Problema o Tarea Clave que Resuelve el Estudiante</th>
-                                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider w-1/4">Herramienta Principal Utilizada</th>
+                                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Asignatura</th>
+                                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Problema o Tarea Clave</th>
+                                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Herramienta Principal</th>
+                                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Evidencia de Aprendizaje</th>
                                 </tr>
                             </thead>
                             <tbody id="diagnostico-table-body"></tbody>
                         </table>
-                    </div>
-                </div>
-                 <div class="mt-8">
-                    <label class="form-label">3.3 ¿Qué tipo de evidencia de aprendizaje pretende potenciar con la tecnología indicada?</label>
-                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                        <label><input type="checkbox" name="evidencia_aprendizaje" value="Retroalimentacion automatica" class="form-checkbox"> <span class="form-check-label">Retroalimentación automática</span></label>
-                        <label><input type="checkbox" name="evidencia_aprendizaje" value="Visualizacion de datos" class="form-checkbox"> <span class="form-check-label">Visualización de datos</span></label>
-                        <label><input type="checkbox" name="evidencia_aprendizaje" value="Simulacion / escenarios" class="form-checkbox"> <span class="form-check-label">Simulación / escenarios</span></label>
-                        <div>
-                            <label><input type="checkbox" name="evidencia_aprendizaje" value="Otra" class="form-checkbox other-checkbox"> <span class="form-check-label">Otra:</span></label>
-                            <input type="text" name="evidencia_aprendizaje_otra" class="form-input mt-1" placeholder="Especifique">
-                        </div>
                     </div>
                 </div>
             </div>
@@ -330,7 +340,7 @@
     <div id="notification"></div>
     
     <!-- Hidden element for PDF generation -->
-    <div id="pdf-content" class="hidden"></div>
+    <div id="pdf-content"></div>
 
 
     <script>
@@ -339,7 +349,7 @@
         // CONFIGURACIÓN Y DATOS
         // ========================================================================
         const { jsPDF } = window.jspdf;
-        const SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbwIT5vQogZ5VXE3xchIPr8Mi9vJsn875Cd11_ugNc3-Ur3ioWccY50F2H4i7xNfhfdz5w/exec'; // <-- PEGA AQUÍ LA URL DE TU GOOGLE APPS SCRIPT
+        const SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbzAYKtzpB_VUvfA2CUfvFot-Enh0O0w3dlTho8zqzmaGx9vB2Z-G1SdhYHLAIfobZJ3tw/exec'; // <-- PEGA AQUÍ LA URL DE TU GOOGLE APPS SCRIPT
         const form = document.getElementById('tech-questionnaire-form');
         const notification = document.getElementById('notification');
         
@@ -440,7 +450,7 @@
         // ========================================================================
         // FUNCIONALIDAD DE TABLAS DINÁMICAS
         // ========================================================================
-        const addAsignaturaRow = (data = { asignatura: '', linea: '', semestre: '', problema: '', herramienta: '' }) => {
+        const addAsignaturaRow = (data = { asignatura: '', linea: '', semestre: '', problema: '', herramienta: '', evidencia: '' }) => {
             const tbodyAsignaturas = document.getElementById('asignaturas-table-body');
             const tbodyDiagnostico = document.getElementById('diagnostico-table-body');
             const rowId = `row-${Date.now()}${Math.random()}`;
@@ -471,6 +481,7 @@
                 <td class="px-6 py-4"><input type="text" name="diagnostico_asignatura_nombre" class="form-input" value="${data.asignatura || ''}"></td>
                 <td class="px-6 py-4"><textarea name="diagnostico_problema" class="form-textarea" rows="3" placeholder="Describa el problema o tarea...">${data.problema || ''}</textarea></td>
                 <td class="px-6 py-4"><input type="text" name="diagnostico_herramienta" class="form-input" placeholder="Ej: Excel, Power BI" value="${data.herramienta || ''}"></td>
+                <td class="px-6 py-4"><textarea name="diagnostico_evidencia" class="form-textarea" rows="3" placeholder="Ej: Visualización de datos, simulación...">${data.evidencia || ''}</textarea></td>
             `;
             tbodyDiagnostico.appendChild(diagnosticoRow);
             
@@ -509,8 +520,6 @@
             });
             
             // Checkboxes and other special inputs
-            data.evidencia_aprendizaje = formData.getAll('evidencia_aprendizaje');
-            data.evidencia_aprendizaje_otra = formData.get('evidencia_aprendizaje_otra');
             data.integracion_curricular = formData.getAll('integracion_curricular');
             data.integracion_curricular_otra = formData.get('integracion_curricular_otra');
 
@@ -526,6 +535,7 @@
                     semestre: row.querySelector('input[name="asignatura_semestre"]').value,
                     problema: diagRow.querySelector('textarea[name="diagnostico_problema"]').value,
                     herramienta: diagRow.querySelector('input[name="diagnostico_herramienta"]').value,
+                    evidencia: diagRow.querySelector('textarea[name="diagnostico_evidencia"]').value,
                 });
             });
 
@@ -570,13 +580,7 @@
             if (data.asignaturas_diagnostico && data.asignaturas_diagnostico.length > 0) {
                 document.getElementById('asignaturas-table-body').innerHTML = '';
                 document.getElementById('diagnostico-table-body').innerHTML = '';
-                data.asignaturas_diagnostico.forEach(asig => addAsignaturaRow({
-                    asignatura: asig.nombre,
-                    linea: asig.linea,
-                    semestre: asig.semestre,
-                    problema: asig.problema,
-                    herramienta: asig.herramienta
-                }));
+                data.asignaturas_diagnostico.forEach(asig => addAsignaturaRow(asig));
             } else {
                 addAsignaturaRow();
             }
@@ -673,6 +677,11 @@
 
         const exportToPDF = async (data) => {
             const pdfContent = document.getElementById('pdf-content');
+            
+            // Function to safely escape HTML content
+            const escapeHTML = str => str ? String(str).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;') : '';
+
+            // Build PDF content string
             let html = `<h1>Respaldo Cuestionario de Uso Tecnológico</h1>`;
             html += `<p><strong>Fecha de envío:</strong> ${new Date().toLocaleString('es-CL')}</p>`;
             
@@ -680,7 +689,8 @@
                 let sectionHtml = `<h2>${title}</h2>`;
                 for (const [label, value] of Object.entries(items)) {
                     if (value && value.length > 0) {
-                       sectionHtml += `<div class="pdf-item"><span class="pdf-label">${label}:</span> ${Array.isArray(value) ? value.join(', ') : value}</div>`;
+                       const displayValue = Array.isArray(value) ? value.map(escapeHTML).join(', ') : escapeHTML(value);
+                       sectionHtml += `<div class="pdf-item"><div class="pdf-label">${escapeHTML(label)}:</div><div class="pdf-value">${displayValue}</div></div>`;
                     }
                 }
                 return sectionHtml;
@@ -694,33 +704,47 @@
             html += buildSection('Sección 3: Diagnóstico de Conocimiento', { 'Nivel de conocimiento': data.nivel_conocimiento });
 
             if (data.asignaturas_diagnostico && data.asignaturas_diagnostico.length > 0) {
-                html += `<h2>Asignaturas, Diagnóstico y Aplicación</h2><table><thead><tr><th>Asignatura</th><th>Línea</th><th>Semestre</th><th>Problema Clave</th><th>Herramienta</th></tr></thead><tbody>`;
+                html += `<h2>Asignaturas y Diagnóstico</h2><table><thead><tr><th>Asignatura</th><th>Línea</th><th>Semestre</th><th>Problema Clave</th><th>Herramienta</th><th>Evidencia</th></tr></thead><tbody>`;
                 data.asignaturas_diagnostico.forEach(a => {
-                    html += `<tr><td>${a.nombre || ''}</td><td>${a.linea || ''}</td><td>${a.semestre || ''}</td><td>${a.problema || ''}</td><td>${a.herramienta || ''}</td></tr>`;
+                    html += `<tr>
+                        <td>${escapeHTML(a.nombre)}</td>
+                        <td>${escapeHTML(a.linea)}</td>
+                        <td>${escapeHTML(a.semestre)}</td>
+                        <td>${escapeHTML(a.problema)}</td>
+                        <td>${escapeHTML(a.herramienta)}</td>
+                        <td>${escapeHTML(a.evidencia)}</td>
+                    </tr>`;
                 });
                 html += `</tbody></table>`;
             }
             
-            html += buildSection('', {
-                'Evidencia de aprendizaje potenciada': data.evidencia_aprendizaje.join(', ') + (data.evidencia_aprendizaje_otra ? `, Otra: ${data.evidencia_aprendizaje_otra}`: '')
-            });
-            
             pdfContent.innerHTML = html;
             
             try {
-                const canvas = await html2canvas(pdfContent, { scale: 2 });
+                const canvas = await html2canvas(pdfContent, { scale: 2, useCORS: true });
                 const imgData = canvas.toDataURL('image/png');
                 const pdf = new jsPDF('p', 'mm', 'a4');
                 const imgProps = pdf.getImageProperties(imgData);
                 const pdfWidth = pdf.internal.pageSize.getWidth();
                 const pdfHeight = (imgProps.height * pdfWidth) / imgProps.width;
-                pdf.addImage(imgData, 'PNG', 0, 0, pdfWidth, pdfHeight);
+                
+                let heightLeft = pdfHeight;
+                let position = 0;
+                pdf.addImage(imgData, 'PNG', 0, position, pdfWidth, pdfHeight);
+                heightLeft -= pdf.internal.pageSize.getHeight();
+
+                while (heightLeft > 0) {
+                  position = heightLeft - pdfHeight;
+                  pdf.addPage();
+                  pdf.addImage(imgData, 'PNG', 0, position, pdfWidth, pdfHeight);
+                  heightLeft -= pdf.internal.pageSize.getHeight();
+                }
                 pdf.save(`respaldo_cuestionario_${data.correo_institucional || 'usuario'}.pdf`);
             } catch (e) {
                 console.error("Error al generar PDF:", e);
-                showNotification('No se pudo generar el PDF.', 'error');
+                showNotification('No se pudo generar el PDF. Error: ' + e.message, 'error');
             } finally {
-                pdfContent.innerHTML = '';
+                pdfContent.innerHTML = ''; // Clear the temporary div
             }
         };
         
@@ -733,7 +757,7 @@
             notification.textContent = message;
             notification.className = 'show';
             notification.style.backgroundColor = type === 'success' ? '#10B981' : type === 'error' ? '#EF4444' : '#3B82F6';
-            notificationTimeout = setTimeout(() => { notification.className = ''; }, 3000);
+            notificationTimeout = setTimeout(() => { notification.className = ''; }, 4000);
         }
 
         form.addEventListener('input', autosave);
