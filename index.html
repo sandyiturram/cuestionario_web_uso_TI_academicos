@@ -195,10 +195,10 @@
                 </div>
             </div>
 
-            <!-- Sección 3: Diagnóstico -->
+            <!-- Sección 3: Diagnóstico y Aplicación -->
             <div class="form-section" id="seccion3">
-                <h3 class="text-xl font-bold uv-primary-text mb-6 border-b pb-2">Sección 3: Diagnóstico de Conocimiento</h3>
-                 <div>
+                <h3 class="text-xl font-bold uv-primary-text mb-6 border-b pb-2">Sección 3: Diagnóstico y Aplicación de Tecnología</h3>
+                 <div class="mb-8">
                     <label class="form-label">3.1 ¿Cuál es su nivel de conocimiento respecto al uso de herramientas tecnológicas vinculadas a su disciplina?</label>
                     <div class="space-y-2">
                         <label class="block"><input type="radio" name="nivel_conocimiento" value="Alto" class="form-radio"> <span class="form-check-label"><b>Alto:</b> aplica herramientas de forma autónoma y estratégica</span></label>
@@ -207,38 +207,23 @@
                         <label class="block"><input type="radio" name="nivel_conocimiento" value="Inicial o nulo" class="form-radio"> <span class="form-check-label"><b>Inicial o nulo:</b> necesita acompañamiento institucional</span></label>
                     </div>
                 </div>
-                <div class="mt-8">
-                    <label class="form-label">3.2 Para cada asignatura listada, complete la siguiente tabla:</label>
+                <div>
+                    <label class="form-label">3.2 Para cada asignatura, describa un problema clave y la herramienta que utiliza para abordarlo:</label>
                     <div class="overflow-x-auto">
                         <table class="min-w-full dynamic-table">
-                            <thead>
+                            <thead class="bg-gray-50">
                                 <tr>
-                                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Asignatura</th>
-                                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Herramienta Principal Utilizada</th>
-                                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Nivel de Dominio (1=Básico, 5=Experto)</th>
+                                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider w-1/4">Asignatura</th>
+                                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider w-1/2">Problema o Tarea Clave que Resuelve el Estudiante</th>
+                                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider w-1/4">Herramienta Principal Utilizada</th>
                                 </tr>
                             </thead>
                             <tbody id="diagnostico-table-body"></tbody>
                         </table>
                     </div>
                 </div>
-            </div>
-            
-            <!-- Sección 4: Aplicación -->
-            <div class="form-section" id="seccion4">
-                <h3 class="text-xl font-bold uv-primary-text mb-6 border-b pb-2">Sección 4: Aplicación de la Tecnología</h3>
-                <div class="mb-8 grid grid-cols-1 md:grid-cols-2 gap-8">
-                    <div>
-                        <label for="problema_descripcion" class="form-label">4.1 Describa un problema o tarea clave que el estudiante debe resolver en su asignatura:</label>
-                        <textarea id="problema_descripcion" name="problema_descripcion" rows="4" class="form-textarea" placeholder="Describa aquí..."></textarea>
-                    </div>
-                    <div>
-                        <label for="recurso_tecnologico" class="form-label">¿Qué recurso tecnológico le ayuda a ello?</label>
-                        <input type="text" id="recurso_tecnologico" name="recurso_tecnologico" class="form-input" placeholder="Ej: Power BI, Excel, etc.">
-                    </div>
-                </div>
-                <div>
-                    <label class="form-label">4.2 ¿Qué tipo de evidencia de aprendizaje pretende potenciar con la tecnología indicada?</label>
+                 <div class="mt-8">
+                    <label class="form-label">3.3 ¿Qué tipo de evidencia de aprendizaje pretende potenciar con la tecnología indicada?</label>
                     <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                         <label><input type="checkbox" name="evidencia_aprendizaje" value="Retroalimentacion automatica" class="form-checkbox"> <span class="form-check-label">Retroalimentación automática</span></label>
                         <label><input type="checkbox" name="evidencia_aprendizaje" value="Visualizacion de datos" class="form-checkbox"> <span class="form-check-label">Visualización de datos</span></label>
@@ -265,8 +250,17 @@
                 </div>
 
                 <div>
-                    <h4 class="form-label font-bold mb-4">5.3 Modalidad preferida de capacitación (1 = Nada útil / 5 = Muy útil):</h4>
-                    <div id="modalidad-capacitacion-container" class="overflow-x-auto"></div>
+                    <h4 class="form-label font-bold mb-4">5.3 Modalidad preferida de capacitación (elija 2 en orden de preferencia):</h4>
+                    <div id="modalidad-capacitacion-container" class="grid grid-cols-1 md:grid-cols-2 gap-8">
+                        <div>
+                            <label for="modalidad_preferencia_1" class="form-label">Preferencia 1</label>
+                            <select id="modalidad_preferencia_1" name="modalidad_preferencia_1" class="form-select"></select>
+                        </div>
+                        <div>
+                            <label for="modalidad_preferencia_2" class="form-label">Preferencia 2</label>
+                            <select id="modalidad_preferencia_2" name="modalidad_preferencia_2" class="form-select"></select>
+                        </div>
+                    </div>
                 </div>
             </div>
 
@@ -345,7 +339,7 @@
         // CONFIGURACIÓN Y DATOS
         // ========================================================================
         const { jsPDF } = window.jspdf;
-        const SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbxpOhjRkx2RK3RHKt8v9Aw-tF-QW-Qr2uHofe7w-2DdgmAQXE0xS-H3fTGTIRy3r2tW/exec'; // <-- PEGA AQUÍ LA URL DE TU GOOGLE APPS SCRIPT
+        const SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbwIT5vQogZ5VXE3xchIPr8Mi9vJsn875Cd11_ugNc3-Ur3ioWccY50F2H4i7xNfhfdz5w/exec'; // <-- PEGA AQUÍ LA URL DE TU GOOGLE APPS SCRIPT
         const form = document.getElementById('tech-questionnaire-form');
         const notification = document.getElementById('notification');
         
@@ -396,18 +390,12 @@
         }
 
         function renderModalidadesCapacitacion() {
-            const container = document.getElementById('modalidad-capacitacion-container');
-            let table = `<table class="min-w-full divide-y divide-gray-200">
-                <thead class="bg-gray-50"><tr><th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Modalidad</th>${[1,2,3,4,5].map(n => `<th class="px-6 py-3 text-center text-xs font-medium text-gray-500 uppercase tracking-wider">${n}</th>`).join('')}</tr></thead>
-                <tbody class="bg-white divide-y divide-gray-200">
-                ${modalidadesCapacitacion.map(modalidad => {
-                    const name = `modalidad-${modalidad.replace(/[\s\/]+/g, '-')}`;
-                    return `<tr><td class="px-6 py-4 whitespace-nowrap font-medium">${modalidad}</td>
-                    ${[1,2,3,4,5].map(n => `<td class="px-6 py-4 text-center"><input type="radio" name="${name}" value="${n}" class="form-radio"></td>`).join('')}
-                    </tr>`;
-                }).join('')}
-                </tbody></table>`;
-            container.innerHTML = table;
+            const container1 = document.getElementById('modalidad_preferencia_1');
+            const container2 = document.getElementById('modalidad_preferencia_2');
+            let optionsHTML = '<option value="">Seleccionar...</option>';
+            optionsHTML += modalidadesCapacitacion.map(m => `<option value="${m}">${m}</option>`).join('');
+            container1.innerHTML = optionsHTML;
+            container2.innerHTML = optionsHTML;
         }
 
         function createCheckboxLimiter(containerId, inputName, limit) {
@@ -452,7 +440,7 @@
         // ========================================================================
         // FUNCIONALIDAD DE TABLAS DINÁMICAS
         // ========================================================================
-        const addAsignaturaRow = (data = { asignatura: '', linea: '', semestre: '', herramienta: '', dominio: null }) => {
+        const addAsignaturaRow = (data = { asignatura: '', linea: '', semestre: '', problema: '', herramienta: '' }) => {
             const tbodyAsignaturas = document.getElementById('asignaturas-table-body');
             const tbodyDiagnostico = document.getElementById('diagnostico-table-body');
             const rowId = `row-${Date.now()}${Math.random()}`;
@@ -481,12 +469,8 @@
             diagnosticoRow.id = `diagnostico-${rowId}`;
             diagnosticoRow.innerHTML = `
                 <td class="px-6 py-4"><input type="text" name="diagnostico_asignatura_nombre" class="form-input" value="${data.asignatura || ''}"></td>
+                <td class="px-6 py-4"><textarea name="diagnostico_problema" class="form-textarea" rows="3" placeholder="Describa el problema o tarea...">${data.problema || ''}</textarea></td>
                 <td class="px-6 py-4"><input type="text" name="diagnostico_herramienta" class="form-input" placeholder="Ej: Excel, Power BI" value="${data.herramienta || ''}"></td>
-                <td class="px-6 py-4">
-                    <div class="flex items-center justify-around">
-                    ${[1,2,3,4,5].map(n => `<label class="flex flex-col items-center"><input type="radio" name="diagnostico_dominio_${rowId}" value="${n}" class="form-radio" ${data.dominio == n ? 'checked' : ''}> <span class="text-xs">${n}</span></label>`).join('')}
-                    </div>
-                </td>
             `;
             tbodyDiagnostico.appendChild(diagnosticoRow);
             
@@ -520,7 +504,7 @@
             const data = {};
 
             // Collect all simple fields
-            ['genero', 'anos_docencia', 'correo_institucional', 'capacitacion_previa', 'nivel_conocimiento', 'problema_descripcion', 'recurso_tecnologico', 'disponibilidad_colaboracion', 'comentarios_adicionales'].forEach(key => {
+            ['genero', 'anos_docencia', 'correo_institucional', 'capacitacion_previa', 'nivel_conocimiento', 'disponibilidad_colaboracion', 'comentarios_adicionales'].forEach(key => {
                 data[key] = formData.get(key);
             });
             
@@ -531,27 +515,23 @@
             data.integracion_curricular_otra = formData.get('integracion_curricular_otra');
 
             // Asignaturas and Diagnóstico (linked tables)
-            data.asignaturas = [];
+            data.asignaturas_diagnostico = [];
             const asignaturaRows = document.querySelectorAll('#asignaturas-table-body tr');
-            asignaturaRows.forEach((row, index) => {
+            asignaturaRows.forEach((row) => {
                 const diagRow = document.getElementById(`diagnostico-${row.id.substring(11)}`);
                 if (!diagRow) return;
-                const rowId = row.id.replace('asignatura-', '');
-                data.asignaturas.push({
+                data.asignaturas_diagnostico.push({
                     nombre: row.querySelector('input[name="asignatura_nombre"]').value,
                     linea: row.querySelector('select[name="asignatura_linea"]').value,
                     semestre: row.querySelector('input[name="asignatura_semestre"]').value,
+                    problema: diagRow.querySelector('textarea[name="diagnostico_problema"]').value,
                     herramienta: diagRow.querySelector('input[name="diagnostico_herramienta"]').value,
-                    dominio: form.querySelector(`input[name="diagnostico_dominio_${rowId}"]:checked`)?.value || null
                 });
             });
 
             data.herramientas_usadas = formData.getAll('herramientas_usadas');
-            data.preferencia_capacitacion = {};
-            modalidadesCapacitacion.forEach(m => {
-                 const name = `modalidad-${m.replace(/[\s\/]+/g, '-')}`;
-                 data.preferencia_capacitacion[m] = formData.get(name);
-            });
+            data.modalidad_preferencia_1 = formData.get('modalidad_preferencia_1');
+            data.modalidad_preferencia_2 = formData.get('modalidad_preferencia_2');
             data.competencias_requeridas = formData.getAll('competencias_requeridas');
 
             data.perfil_egreso_prioridades = [];
@@ -577,13 +557,6 @@
                         const el = form.querySelector(`input[type="checkbox"][value="${val}"]`);
                         if(el) el.checked = true;
                     });
-                } else if (typeof value === 'object' && !Array.isArray(value)) { // Radio groups in objects
-                    Object.keys(value).forEach(subKey => {
-                        const subVal = value[subKey];
-                        const name = `modalidad-${subKey.replace(/[\s\/]+/g, '-')}`;
-                        const el = form.querySelector(`input[name="${name}"][value="${subVal}"]`);
-                        if (el) el.checked = true;
-                    });
                 } else { // Simple inputs and radios
                     const el = form.querySelector(`[name="${key}"][value="${value}"]`) || form.querySelector(`[name="${key}"]`);
                     if (el) {
@@ -594,10 +567,16 @@
             });
             
             // Dynamic tables
-            if (data.asignaturas && data.asignaturas.length > 0) {
+            if (data.asignaturas_diagnostico && data.asignaturas_diagnostico.length > 0) {
                 document.getElementById('asignaturas-table-body').innerHTML = '';
                 document.getElementById('diagnostico-table-body').innerHTML = '';
-                data.asignaturas.forEach(asig => addAsignaturaRow(asig));
+                data.asignaturas_diagnostico.forEach(asig => addAsignaturaRow({
+                    asignatura: asig.nombre,
+                    linea: asig.linea,
+                    semestre: asig.semestre,
+                    problema: asig.problema,
+                    herramienta: asig.herramienta
+                }));
             } else {
                 addAsignaturaRow();
             }
@@ -660,9 +639,8 @@
             const data = getFormData();
             const flatData = { ...data };
             // Flatten complex data for Google Sheets
-            flatData.asignaturas = JSON.stringify(data.asignaturas);
+            flatData.asignaturas_diagnostico = JSON.stringify(data.asignaturas_diagnostico);
             flatData.herramientas_usadas = data.herramientas_usadas.join(', ');
-            flatData.preferencia_capacitacion = JSON.stringify(data.preferencia_capacitacion);
             flatData.competencias_requeridas = data.competencias_requeridas.join(', ');
             flatData.perfil_egreso_prioridades = JSON.stringify(data.perfil_egreso_prioridades);
             flatData.timestamp = new Date().toISOString();
@@ -715,17 +693,15 @@
             
             html += buildSection('Sección 3: Diagnóstico de Conocimiento', { 'Nivel de conocimiento': data.nivel_conocimiento });
 
-            if (data.asignaturas && data.asignaturas.length > 0) {
-                html += `<h2>Asignaturas y Diagnóstico Específico</h2><table><thead><tr><th>Asignatura</th><th>Línea</th><th>Semestre</th><th>Herramienta</th><th>Dominio</th></tr></thead><tbody>`;
-                data.asignaturas.forEach(a => {
-                    html += `<tr><td>${a.nombre || ''}</td><td>${a.linea || ''}</td><td>${a.semestre || ''}</td><td>${a.herramienta || ''}</td><td>${a.dominio || ''}</td></tr>`;
+            if (data.asignaturas_diagnostico && data.asignaturas_diagnostico.length > 0) {
+                html += `<h2>Asignaturas, Diagnóstico y Aplicación</h2><table><thead><tr><th>Asignatura</th><th>Línea</th><th>Semestre</th><th>Problema Clave</th><th>Herramienta</th></tr></thead><tbody>`;
+                data.asignaturas_diagnostico.forEach(a => {
+                    html += `<tr><td>${a.nombre || ''}</td><td>${a.linea || ''}</td><td>${a.semestre || ''}</td><td>${a.problema || ''}</td><td>${a.herramienta || ''}</td></tr>`;
                 });
                 html += `</tbody></table>`;
             }
             
-            html += buildSection('Sección 4: Aplicación de la Tecnología', {
-                'Problema o tarea clave': data.problema_descripcion,
-                'Recurso tecnológico de ayuda': data.recurso_tecnologico,
+            html += buildSection('', {
                 'Evidencia de aprendizaje potenciada': data.evidencia_aprendizaje.join(', ') + (data.evidencia_aprendizaje_otra ? `, Otra: ${data.evidencia_aprendizaje_otra}`: '')
             });
             
